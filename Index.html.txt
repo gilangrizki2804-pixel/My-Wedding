@@ -1,0 +1,364 @@
+import React, { useState, useEffect } from 'react';
+
+// --- KOMPONEN KUSTOM SVG PIXEL ART ---
+const PixelHeart = ({ className = "w-8 h-8" }) => (
+  <svg viewBox="0 0 11 11" className={className} shapeRendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+    <rect fill="#ef4444" x="2" y="2" width="2" height="1" />
+    <rect fill="#ef4444" x="7" y="2" width="2" height="1" />
+    <rect fill="#ef4444" x="1" y="3" width="4" height="1" />
+    <rect fill="#ef4444" x="6" y="3" width="4" height="1" />
+    <rect fill="#ef4444" x="1" y="4" width="9" height="1" />
+    <rect fill="#ef4444" x="2" y="5" width="7" height="1" />
+    <rect fill="#ef4444" x="3" y="6" width="5" height="1" />
+    <rect fill="#ef4444" x="4" y="7" width="3" height="1" />
+    <rect fill="#ef4444" x="5" y="8" width="1" height="1" />
+  </svg>
+);
+
+const PixelRing = ({ className = "w-8 h-8" }) => (
+  <svg viewBox="0 0 11 11" className={className} shapeRendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+    <rect fill="#fbbf24" x="3" y="4" width="5" height="1" />
+    <rect fill="#fbbf24" x="2" y="5" width="1" height="3" />
+    <rect fill="#fbbf24" x="8" y="5" width="1" height="3" />
+    <rect fill="#fbbf24" x="3" y="8" width="5" height="1" />
+    <rect fill="#60a5fa" x="4" y="2" width="3" height="2" />
+    <rect fill="#bfdbfe" x="5" y="2" width="1" height="1" />
+  </svg>
+);
+
+const PixelSword = ({ className = "w-8 h-8" }) => (
+  <svg viewBox="0 0 11 11" className={className} shapeRendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+    <rect fill="#94a3b8" x="8" y="2" width="1" height="1" />
+    <rect fill="#cbd5e1" x="7" y="3" width="1" height="1" />
+    <rect fill="#cbd5e1" x="6" y="4" width="1" height="1" />
+    <rect fill="#cbd5e1" x="5" y="5" width="1" height="1" />
+    <rect fill="#fbbf24" x="3" y="5" width="3" height="1" />
+    <rect fill="#fbbf24" x="5" y="3" width="1" height="3" />
+    <rect fill="#8b5cf6" x="3" y="7" width="1" height="1" />
+    <rect fill="#fbbf24" x="2" y="8" width="1" height="1" />
+  </svg>
+);
+
+// --- EFEK MESIN TIK (TYPEWRITER) ---
+const Typewriter = ({ text, delay = 40, onComplete }) => {
+  const [currentText, setCurrentText] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    if (currentIndex < text.length) {
+      const timeout = setTimeout(() => {
+        setCurrentText(prevText => prevText + text[currentIndex]);
+        setCurrentIndex(prevIndex => prevIndex + 1);
+      }, delay);
+      return () => clearTimeout(timeout);
+    } else if (onComplete) {
+      onComplete();
+    }
+  }, [currentIndex, delay, text]);
+
+  return <span>{currentText}</span>;
+};
+
+// --- KOMPONEN KOTAK DIALOG RPG ---
+const DialogBox = ({ children, className = "" }) => (
+  <div className={`border-4 border-white bg-blue-900 text-white p-4 relative pixel-shadow ${className}`}>
+    {/* Sudut dekoratif */}
+    <div className="absolute top-0 left-0 w-1 h-1 bg-blue-900 -mt-1 -ml-1"></div>
+    <div className="absolute top-0 right-0 w-1 h-1 bg-blue-900 -mt-1 -mr-1"></div>
+    <div className="absolute bottom-0 left-0 w-1 h-1 bg-blue-900 -mb-1 -ml-1"></div>
+    <div className="absolute bottom-0 right-0 w-1 h-1 bg-blue-900 -mb-1 -mr-1"></div>
+    {children}
+  </div>
+);
+
+// --- APLIKASI UTAMA ---
+export default function App() {
+  const [gameState, setGameState] = useState('start'); // start, loading, main
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [rsvpStatus, setRsvpStatus] = useState(null); // 'hadir', 'tidak'
+  const [menuCursor, setMenuCursor] = useState(0); // 0 untuk hadir, 1 untuk tidak
+
+  // Simulasi Loading Screen
+  useEffect(() => {
+    if (gameState === 'loading') {
+      const interval = setInterval(() => {
+        setLoadingProgress(prev => {
+          if (prev >= 100) {
+            clearInterval(interval);
+            setTimeout(() => setGameState('main'), 500);
+            return 100;
+          }
+          return prev + 10;
+        });
+      }, 200);
+      return () => clearInterval(interval);
+    }
+  }, [gameState]);
+
+  // Handle RSVP Menu Selection
+  const handleRsvpSelect = () => {
+    if (menuCursor === 0) setRsvpStatus('hadir');
+    else setRsvpStatus('tidak');
+  };
+
+  return (
+    <>
+      {/* GLOBAL STYLES UNTUK PIXEL FONT & EFEK */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        .pixel-font { 
+          font-family: 'Press Start 2P', cursive; 
+          line-height: 1.5;
+        }
+        
+        .pixel-shadow { 
+          box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); 
+        }
+        
+        .crt::before { 
+          content: " "; 
+          display: block; 
+          position: absolute; 
+          top: 0; 
+          left: 0; 
+          bottom: 0; 
+          right: 0; 
+          background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); 
+          z-index: 50; 
+          background-size: 100% 2px, 3px 100%; 
+          pointer-events: none; 
+        }
+        
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        /* Custom Scrollbar untuk tema pixel */
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: #000; border-left: 2px solid #fff; }
+        ::-webkit-scrollbar-thumb { background: #fff; border: 2px solid #000; }
+        ::-webkit-scrollbar-thumb:hover { background: #ccc; }
+      `}} />
+
+      {/* WRAPPER UTAMA - GAMEBOY / ARCADE STYLE */}
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-0 md:p-8 font-sans crt">
+        <div className="w-full h-screen md:h-[850px] max-w-md bg-black md:border-8 md:border-gray-700 md:rounded-t-3xl md:rounded-b-3xl relative overflow-hidden flex flex-col pixel-font text-[10px] md:text-xs">
+          
+          {/* DEKORASI BORDER LAYAR (Hanya Desktop) */}
+          <div className="hidden md:block absolute top-0 w-full h-12 bg-gray-800 border-b-4 border-gray-900 rounded-t-2xl z-10 flex items-center justify-center">
+            <div className="w-2 h-2 rounded-full bg-red-500 mr-2"></div>
+            <div className="text-gray-500 text-[8px] tracking-widest">NINTENDO WEDDING SYSTEM</div>
+          </div>
+
+          {/* AREA KONTEN GAME */}
+          <div className="flex-1 bg-black text-white relative overflow-y-auto overflow-x-hidden pt-4 md:pt-16 pb-12 w-full h-full custom-scrollbar">
+
+            {/* SCREEN 1: START SCREEN */}
+            {gameState === 'start' && (
+              <div className="h-full flex flex-col items-center justify-center px-4 relative">
+                {/* Efek Bintang Latar Belakang */}
+                <div className="absolute top-10 left-10 w-1 h-1 bg-white blink" style={{animationDelay: '0.2s'}}></div>
+                <div className="absolute top-20 right-12 w-1 h-1 bg-white blink" style={{animationDelay: '0.7s'}}></div>
+                <div className="absolute bottom-32 left-20 w-1 h-1 bg-white blink" style={{animationDelay: '0.4s'}}></div>
+                
+                <div className="text-center mb-12">
+                  <h1 className="text-3xl text-yellow-400 mb-4 drop-shadow-[0_4px_4px_rgba(255,255,255,0.2)]">FINAL<br/>WEDDING</h1>
+                  <h2 className="text-white text-sm mb-8 tracking-widest">ROMEO & JULIET</h2>
+                  <PixelHeart className="w-12 h-12 mx-auto animate-bounce" />
+                </div>
+
+                <div className="mt-16 text-center cursor-pointer group" onClick={() => setGameState('loading')}>
+                  <p className="text-green-400 blink text-sm group-hover:text-white transition-colors">
+                    &gt; PRESS START &lt;
+                  </p>
+                </div>
+                
+                <div className="absolute bottom-8 text-[8px] text-gray-500 text-center w-full">
+                  © 2026 PIXEL ROMANCE LTD.<br/>LICENSED BY LOVE
+                </div>
+              </div>
+            )}
+
+            {/* SCREEN 2: LOADING SCREEN */}
+            {gameState === 'loading' && (
+              <div className="h-full flex flex-col items-center justify-center px-8">
+                <div className="mb-4 text-center">MEMUAT ASET...</div>
+                <div className="w-full border-2 border-white p-1">
+                  <div 
+                    className="h-4 bg-green-500 transition-all duration-200" 
+                    style={{ width: `${loadingProgress}%` }}
+                  ></div>
+                </div>
+                <div className="mt-4 text-gray-400">{loadingProgress}%</div>
+              </div>
+            )}
+
+            {/* SCREEN 3: MAIN INVITATION (SCROLLABLE) */}
+            {gameState === 'main' && (
+              <div className="flex flex-col px-4 pb-12 space-y-8 animate-fade-in">
+                
+                {/* Header Section */}
+                <div className="text-center mt-4">
+                  <DialogBox>
+                    <Typewriter text="Seorang Player 1 dan Player 2 telah memutuskan untuk menggabungkan party mereka selamanya." delay={50} />
+                  </DialogBox>
+                </div>
+
+                {/* Karakter Section */}
+                <div className="flex justify-between items-center px-4">
+                  <div className="flex flex-col items-center">
+                    <div className="w-16 h-16 bg-blue-800 border-2 border-white flex items-center justify-center mb-2 pixel-shadow">
+                      <span className="text-2xl">👦🏻</span>
+                    </div>
+                    <span className="text-blue-300">ROMEO</span>
+                    <span className="text-[8px] text-gray-400">LV. 28 KNIGHT</span>
+                  </div>
+                  
+                  <div className="flex flex-col items-center justify-center">
+                    <PixelHeart className="w-8 h-8 animate-pulse mb-2" />
+                    <span className="text-yellow-400 text-[10px]">CO-OP MODE</span>
+                  </div>
+
+                  <div className="flex flex-col items-center">
+                    <div className="w-16 h-16 bg-pink-800 border-2 border-white flex items-center justify-center mb-2 pixel-shadow">
+                      <span className="text-2xl">👧🏻</span>
+                    </div>
+                    <span className="text-pink-300">JULIET</span>
+                    <span className="text-[8px] text-gray-400">LV. 26 MAGE</span>
+                  </div>
+                </div>
+
+                {/* Quest Log (Detail Acara) */}
+                <DialogBox className="border-yellow-400">
+                  <div className="flex items-center mb-4 border-b-2 border-yellow-400 pb-2">
+                    <PixelSword className="w-6 h-6 mr-2" />
+                    <h3 className="text-yellow-400">QUEST LOG UTAMA</h3>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-green-400 mb-1">▶ MISI 1: AKAD NIKAH</p>
+                      <p className="ml-4 text-gray-300">WAKTU: Sabtu, 20 Mei 2026</p>
+                      <p className="ml-4 text-gray-300">JAM: 08:00 WIB - Selesai</p>
+                    </div>
+
+                    <div>
+                      <p className="text-green-400 mb-1">▶ MISI 2: RESEPSI</p>
+                      <p className="ml-4 text-gray-300">WAKTU: Sabtu, 20 Mei 2026</p>
+                      <p className="ml-4 text-gray-300">JAM: 11:00 WIB - Selesai</p>
+                    </div>
+
+                    <div>
+                      <p className="text-blue-300 mb-1">▶ LOKASI DUNIA:</p>
+                      <p className="ml-4 text-gray-300">Kastil Serbaguna Grand Pixel</p>
+                      <p className="ml-4 text-gray-300">Jl. Petualangan No. 99, Jakarta</p>
+                      <a href="#" className="ml-4 mt-2 inline-block bg-blue-700 px-2 py-1 border border-white hover:bg-blue-600 transition">
+                        [ BUKA PETA ]
+                      </a>
+                    </div>
+                  </div>
+                </DialogBox>
+
+                {/* Doa / Quote */}
+                <div className="text-center px-4">
+                  <p className="text-[8px] text-gray-400 italic">
+                    "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya..."
+                  </p>
+                  <p className="text-[8px] text-gray-500 mt-2">(Ar-Rum: 21)</p>
+                </div>
+
+                {/* RSVP Battle Menu */}
+                <DialogBox className="bg-black border-red-500">
+                  <div className="mb-4 text-center border-b-2 border-gray-700 pb-2">
+                    <h3 className="text-red-400">SYSTEM MESSAGE</h3>
+                    <p className="mt-2 text-[10px]">Apakah Anda akan bergabung dalam party ini?</p>
+                  </div>
+
+                  {!rsvpStatus ? (
+                    <div className="flex">
+                      <div className="w-1/2 flex flex-col space-y-4">
+                        <button 
+                          className="flex items-center text-left hover:text-yellow-300 transition-colors"
+                          onMouseEnter={() => setMenuCursor(0)}
+                          onClick={() => { setMenuCursor(0); handleRsvpSelect(); }}
+                        >
+                          <span className="w-4 inline-block">{menuCursor === 0 ? '▶' : ''}</span>
+                          HADIR
+                        </button>
+                        <button 
+                          className="flex items-center text-left hover:text-yellow-300 transition-colors"
+                          onMouseEnter={() => setMenuCursor(1)}
+                          onClick={() => { setMenuCursor(1); handleRsvpSelect(); }}
+                        >
+                          <span className="w-4 inline-block">{menuCursor === 1 ? '▶' : ''}</span>
+                          TIDAK HADIR
+                        </button>
+                      </div>
+                      <div className="w-1/2 border-l-2 border-white pl-4 text-[8px] text-gray-400 flex items-center">
+                        {menuCursor === 0 
+                          ? "Pilih ini untuk mengkonfirmasi kehadiran Anda di acara dan menerima item suvenir." 
+                          : "Pilih ini jika Anda memiliki quest lain pada hari tersebut."}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-4">
+                      {rsvpStatus === 'hadir' ? (
+                        <>
+                          <p className="text-green-400 mb-2">RSVP ACCEPTED!</p>
+                          <p className="text-white">Terima kasih! Kami menunggu kehadiranmu di party kami.</p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-yellow-400 mb-2">RSVP RECORDED.</p>
+                          <p className="text-white">Terima kasih atas konfirmasinya. Doa restu Anda sangat berarti bagi kami.</p>
+                        </>
+                      )}
+                      <button 
+                        onClick={() => setRsvpStatus(null)}
+                        className="mt-6 text-gray-500 hover:text-white text-[8px]"
+                      >
+                        [ UBAH PILIHAN ]
+                      </button>
+                    </div>
+                  )}
+                </DialogBox>
+
+                {/* Footer */}
+                <div className="text-center pt-8 pb-4">
+                  <PixelRing className="w-8 h-8 mx-auto mb-4" />
+                  <p className="text-white">ROMEO & JULIET</p>
+                  <p className="text-[8px] text-gray-500 mt-2">GAME SAVED.</p>
+                </div>
+
+              </div>
+            )}
+          </div>
+
+          {/* D-PAD & BUTTONS (DEKORASI BAWAH UNTUK MOBILE) */}
+          <div className="h-24 bg-gray-800 border-t-4 border-gray-900 flex justify-between items-center px-8 z-10">
+            {/* D-Pad */}
+            <div className="relative w-16 h-16 opacity-50">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-6 bg-black rounded-t-sm"></div>
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-6 bg-black rounded-b-sm"></div>
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-5 bg-black rounded-l-sm"></div>
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-6 h-5 bg-black rounded-r-sm"></div>
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 bg-black"></div>
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-gray-800 rounded-full"></div>
+            </div>
+            
+            {/* A/B Buttons */}
+            <div className="flex space-x-4 opacity-50 relative -top-2">
+              <div className="w-8 h-8 rounded-full bg-red-700 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.5)] flex items-center justify-center translate-y-4">
+                <span className="text-[8px] text-red-900 font-bold ml-6 mt-6">B</span>
+              </div>
+              <div className="w-8 h-8 rounded-full bg-red-700 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.5)] flex items-center justify-center">
+                <span className="text-[8px] text-red-900 font-bold ml-6 mt-6">A</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </>
+  );
+}
